@@ -41,3 +41,32 @@ def test_errors():
     bad = client.post("/api/analyze",
                       files={"file": ("x.csv", b"a\n", "text/csv")})
     assert bad.status_code == 400
+
+
+def test_upload_xlsx_and_xls():
+    import io
+    from datetime import date
+    from openpyxl import Workbook
+    wb = Workbook(); ws = wb.active
+    ws.append(["city", "sales", "day"])
+    ws.append(["Gaza", 10, date(2026, 1, 1)])
+    ws.append(["Gaza", 20, date(2026, 1, 2)])
+    ws.append(["Nablus", 5, date(2026, 1, 3)])
+    buf = io.BytesIO(); wb.save(buf)
+    res = client.post("/api/analyze", files={"file": (
+        "data.xlsx", buf.getvalue(),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    assert res.status_code == 200, res.text
+    assert res.json()["analysis"]["rows"] == 3
+    assert res.json()["analysis"]["preview"][0]["day"] == "2026-01-01"
+
+    import xlwt
+    book = xlwt.Workbook(); sheet = book.add_sheet("data")
+    for r, row in enumerate([["city", "sales"], ["Gaza", 10], ["Nablus", 5]]):
+        for c, value in enumerate(row):
+            sheet.write(r, c, value)
+    buf = io.BytesIO(); book.save(buf)
+    res = client.post("/api/analyze", files={"file": (
+        "data.xls", buf.getvalue(), "application/vnd.ms-excel")})
+    assert res.status_code == 200, res.text
+    assert res.json()["analysis"]["rows"] == 2

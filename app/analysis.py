@@ -13,7 +13,7 @@ import math
 import re
 import statistics
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 MAX_ROWS = 20000
 MAX_COLS = 60
@@ -62,6 +62,91 @@ def _parse_date(text: str):
     return None
 
 
+def _rows_to_dataset(rows):
+    rows = [[("" if c is None else str(c).strip()) for c in r] for r in rows]
+    rows = [r for r in rows if any(c for c in r)]
+    if len(rows) < 2:
+        raise ValueError("الملف يحتاج صف عناوين وصف بيانات واحد على الأقل")
+    header = [h or f"column_{i+1}" for i, h in enumerate(rows[0][:MAX_COLS])]
+    seen: Counter = Counter(); columns = []
+    for h in header:
+        seen[h] += 1
+        columns.append(h if seen[h] == 1 else f"{h}_{seen[h]}")
+    records = [{columns[i]: (r[i] if i < len(r) else "") for i in range(len(columns))}
+               for r in rows[1:MAX_ROWS + 1]]
+    return columns, records
+
+
+def _cell_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, datetime):
+        return value.date().isoformat() if value.time() == time.min else value.isoformat(sep=" ")
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float) and value.is_integer():
+        return str(int(value))
+    return str(value).strip()
+
+
+def parse_excel(raw: bytes, filename: str = ""):
+    """Parse .xlsx (openpyxl) or legacy .xls (xlrd); first non-empty sheet."""
+    name = (filename or "").lower()
+    is_xls = name.endswith(".xls") and not name.endswith(".xlsx")
+    # Magic bytes win over a misleading extension.
+    if raw[:8] == bytes.fromhex("D0CF11E0A1B11AE1"):
+        is_xls = True
+    elif raw[:2] == b"PK":
+        is_xls = False
+    try:
+        if is_xls:
+            import xlrd
+            book = xlrd.open_workbook(file_contents=raw)
+            for sheet in book.sheets():
+                rows = []
+                for r in range(min(sheet.nrows, MAX_ROWS + 1)):
+                    row = []
+                    for c in range(min(sheet.ncols, MAX_COLS)):
+                        cell = sheet.cell(r, c)
+                        if cell.ctype == xlrd.XL_CELL_DATE:
+                            row.append(_cell_text(xlrd.xldate_as_datetime(cell.value, book.datemode)))
+                        elif cell.ctype == xlrd.XL_CELL_BOOLEAN:
+                            row.append(_cell_text(bool(cell.value)))
+                        elif cell.ctype == xlrd.XL_CELL_EMPTY:
+                            row.append("")
+                        else:
+                            row.append(_cell_text(cell.value))
+                    rows.append(row)
+                if sum(1 for r in rows if any(r)) >= 2:
+                    return _rows_to_dataset(rows)
+            raise ValueError("ملف Excel فارغ أو ما فيه بيانات كفاية")
+        from openpyxl import load_workbook
+        book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        try:
+            for sheet in book.worksheets:
+                rows = [[_cell_text(c) for c in row]
+                        for row in sheet.iter_rows(min_row=1, max_row=MAX_ROWS + 1,
+                                                   max_col=MAX_COLS, values_only=True)]
+                if sum(1 for r in rows if any(r)) >= 2:
+                    return _rows_to_dataset(rows)
+        finally:
+            book.close()
+        raise ValueError("ملف Excel فارغ أو ما فيه بيانات كفاية")
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("تعذّرت قراءة ملف Excel — تأكد أنه .xlsx أو .xls سليم") from exc
+
+
+def parse_upload(raw: bytes, filename: str = ""):
+    name = (filename or "").lower()
+    if name.endswith((".xlsx", ".xls")) or raw[:2] == b"PK" or raw[:8] == bytes.fromhex("D0CF11E0A1B11AE1"):
+        return parse_excel(raw, filename)
+    return parse_csv(raw)
+
+
 def parse_csv(raw: bytes) -> tuple[list[str], list[dict]]:
     """Decode and parse CSV bytes into (columns, row dicts of raw strings)."""
     text = None
@@ -72,7 +157,7 @@ def parse_csv(raw: bytes) -> tuple[list[str], list[dict]]:
         except UnicodeDecodeError:
             continue
     if text is None:
-        raise ValueError("تعذّرت قراءة الملف — تأكد أنه CSV بترميز UTF-8")
+        raise ValueError("تعذّرت قراءة الملف — تأكد أنه CSV أو Excel سليم")
     sample = text[:8192]
     try:
         dialect = csv.Sniffer().sniff(sample, delimiters=",;\t|")
@@ -80,21 +165,7 @@ def parse_csv(raw: bytes) -> tuple[list[str], list[dict]]:
     except csv.Error:
         delimiter = ","
     reader = csv.reader(io.StringIO(text), delimiter=delimiter)
-    rows = [r for r in reader if any(c.strip() for c in r)]
-    if len(rows) < 2:
-        raise ValueError("الملف يحتاج صف عناوين وصف بيانات واحد على الأقل")
-    header = [h.strip() or f"column_{i+1}" for i, h in enumerate(rows[0][:MAX_COLS])]
-    # de-duplicate header names
-    seen: Counter = Counter()
-    columns = []
-    for h in header:
-        seen[h] += 1
-        columns.append(h if seen[h] == 1 else f"{h}_{seen[h]}")
-    records = []
-    for r in rows[1:MAX_ROWS + 1]:
-        rec = {columns[i]: (r[i].strip() if i < len(r) else "") for i in range(len(columns))}
-        records.append(rec)
-    return columns, records
+    return _rows_to_dataset(list(reader))
 
 
 def infer_types(columns, records) -> dict[str, str]:

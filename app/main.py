@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .analysis import analyze, answer_question, build_report, parse_csv, sample_dataset
+from .analysis import analyze, answer_question, build_report, parse_upload, sample_dataset
 
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD = 8 * 1024 * 1024  # 8 MB
@@ -44,7 +44,8 @@ class QueryIn(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "InsightAI Arabic Data Analyst",
-            "version": "1.0.0", "api_keys_required": False, "cost": "free"}
+            "version": "1.0.0", "api_keys_required": False, "cost": "free",
+            "supported_formats": ["csv", "xlsx", "xls"]}
 
 
 @app.get("/api/sample")
@@ -63,7 +64,7 @@ async def analyze_upload(file: UploadFile = File(...)):
     if not raw:
         raise HTTPException(400, "الملف فارغ")
     try:
-        columns, records = parse_csv(raw)
+        columns, records = parse_upload(raw, file.filename or "")
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
     dataset_id = _store(columns, records)

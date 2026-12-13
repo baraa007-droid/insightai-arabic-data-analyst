@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InsightAI — محلل البيانات العربي</title>
-<meta name="description" content="ارفع ملف CSV واحصل على تحليل كامل: رؤى، رسوم، ارتباطات، قيم شاذة وتوقعات — بالعربي وبدون أي مفتاح API.">
+<meta name="description" content="ارفع ملف CSV أو Excel واحصل على تحليل كامل: رؤى، رسوم، ارتباطات، قيم شاذة وتوقعات — بالعربي وبدون أي مفتاح API.">
 <link rel="stylesheet" href="/static/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 </head>
@@ -12,13 +12,13 @@
 <header class="hero">
   <div class="logo">📊</div>
   <h1>InsightAI <span>محلل البيانات العربي</span></h1>
-  <p>ارفع ملف CSV وخلي البيانات تحكي: رؤى ذكية، رسوم تفاعلية، ارتباطات،
+  <p>ارفع ملف CSV أو Excel ‏(.xlsx/.xls) وخلي البيانات تحكي: رؤى ذكية، رسوم تفاعلية، ارتباطات،
      كشف قيم شاذة وتوقعات مستقبلية — واسأل بياناتك بالعربي أو الإنجليزي.
      <b>بدون مفاتيح API وبدون أي تكلفة.</b></p>
   <div class="actions">
     <label class="btn primary" id="drop">
-      📁 ارفع ملف CSV
-      <input type="file" id="file" accept=".csv,text/csv" hidden>
+      📁 ارفع CSV أو Excel
+      <input type="file" id="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
     </label>
     <button class="btn" id="sampleBtn">✨ جرّب بيانات تجريبية</button>
   </div>

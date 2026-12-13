@@ -1,14 +1,14 @@
 # 📊 InsightAI — محلل البيانات العربي
 
-**ارفع ملف CSV، واحصل على تحليل كامل بالعربي خلال ثوانٍ — بدون أي مفتاح API وبدون أي تكلفة.**
+**ارفع ملف CSV أو Excel ‏(.xlsx/.xls)، واحصل على تحليل كامل بالعربي خلال ثوانٍ — بدون أي مفتاح API وبدون أي تكلفة.**
 
-Upload a CSV and get a full data analysis in Arabic: smart insights, interactive
+Upload a CSV or Excel (.xlsx/.xls) file and get a full data analysis in Arabic: smart insights, interactive
 charts, correlations, anomaly detection, forecasting, and natural-language
 questions — powered by transparent statistics, not paid AI APIs.
 
 ## ✨ المميزات
 
-- 📁 **رفع CSV** بالسحب والإفلات (يدعم الفواصل `, ; \t |`، ترميز UTF-8 وWindows-1256، والأرقام العربية ١٢٣)
+- 📁 **رفع CSV وExcel ‏(.xlsx/.xls)** بالسحب والإفلات (يدعم الفواصل `, ; \t |`، ترميز UTF-8 وWindows-1256، والأرقام العربية ١٢٣)
 - ✨ **بيانات تجريبية** جاهزة بنقرة واحدة (مبيعات متجر إلكتروني فلسطيني، 240 صف)
 - 🧬 **ملف أعمدة كامل**: نوع كل عمود تلقائياً (رقمي/فئوي/تاريخ)، متوسط، وسيط، انحراف، ربعيات، قيم مفقودة وفريدة
 - 💡 **رؤى عربية مولّدة تلقائياً** من البيانات نفسها
