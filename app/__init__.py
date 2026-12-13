@@ -1,0 +1,1 @@
+"""InsightAI — Arabic Data Analyst."""

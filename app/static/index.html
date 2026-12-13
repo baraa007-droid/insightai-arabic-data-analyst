@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsightAI — محلل البيانات العربي</title>
+<meta name="description" content="ارفع ملف CSV واحصل على تحليل كامل: رؤى، رسوم، ارتباطات، قيم شاذة وتوقعات — بالعربي وبدون أي مفتاح API.">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+<header class="hero">
+  <div class="logo">📊</div>
+  <h1>InsightAI <span>محلل البيانات العربي</span></h1>
+  <p>ارفع ملف CSV وخلي البيانات تحكي: رؤى ذكية، رسوم تفاعلية، ارتباطات،
+     كشف قيم شاذة وتوقعات مستقبلية — واسأل بياناتك بالعربي أو الإنجليزي.
+     <b>بدون مفاتيح API وبدون أي تكلفة.</b></p>
+  <div class="actions">
+    <label class="btn primary" id="drop">
+      📁 ارفع ملف CSV
+      <input type="file" id="file" accept=".csv,text/csv" hidden>
+    </label>
+    <button class="btn" id="sampleBtn">✨ جرّب بيانات تجريبية</button>
+  </div>
+  <p class="hint" id="status">أو اسحب الملف وأفلته هان · الحد الأقصى 8MB · بياناتك ما بتطلع من السيرفر</p>
+</header>
+
+<main id="results" hidden>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card ask">
+    <h2>💬 اسأل بياناتك</h2>
+    <div class="ask-row">
+      <input id="question" placeholder="مثال: شو أعلى مدينة بالمبيعات؟ / ما متوسط الربح؟ / توقع الشهر القادم">
+      <button class="btn primary" id="askBtn">اسأل</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="answer" class="answer" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>💡 أهم الرؤى</h2>
+    <ul id="insights" class="insights"></ul>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2 id="barTitle">🏆 الأعلى حسب الفئة</h2><canvas id="barChart" height="260"></canvas></div>
+    <div class="card"><h2 id="histTitle">📈 توزيع القيم</h2><canvas id="histChart" height="260"></canvas></div>
+    <div class="card"><h2 id="tsTitle">🗓️ الاتجاه الزمني والتوقع</h2><canvas id="tsChart" height="260"></canvas></div>
+    <div class="card"><h2 id="scatterTitle">🔗 أقوى ارتباط</h2><canvas id="scatterChart" height="260"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>🧬 ملف الأعمدة</h2>
+    <div class="table-wrap"><table id="profiles"></table></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>🔥 خريطة الارتباطات</h2><div id="heatmap" class="heatmap"></div></div>
+    <div class="card"><h2>🚨 القيم الشاذة</h2><div id="anomalies"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>👀 معاينة البيانات</h2>
+    <div class="table-wrap"><table id="preview"></table></div>
+    <div class="actions left">
+      <a class="btn" id="reportMd" href="#" download>⬇️ تقرير Markdown</a>
+      <a class="btn" id="reportHtml" href="#" target="_blank" rel="noopener">🖨️ تقرير للطباعة</a>
+    </div>
+  </section>
+</main>
+
+<footer>InsightAI · FastAPI + إحصاء نقي بدون مكتبات ثقيلة · كل التحليل محلي وشفاف وقابل للتدقيق</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
