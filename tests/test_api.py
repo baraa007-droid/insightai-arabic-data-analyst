@@ -58,6 +58,7 @@ def test_upload_xlsx_and_xls():
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
     assert res.status_code == 200, res.text
     assert res.json()["analysis"]["rows"] == 3
+    assert res.json()["analysis"]["columns"] == ["city", "sales", "day"]
     assert res.json()["analysis"]["preview"][0]["day"] == "2026-01-01"
 
     import xlwt

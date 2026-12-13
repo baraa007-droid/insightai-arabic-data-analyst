@@ -65,6 +65,9 @@ def _parse_date(text: str):
 def _rows_to_dataset(rows):
     rows = [[("" if c is None else str(c).strip()) for c in r] for r in rows]
     rows = [r for r in rows if any(c for c in r)]
+    if rows:  # trim trailing all-empty columns (Excel pads to max_col)
+        width = max((max((i for i, c in enumerate(r) if c), default=-1) + 1) for r in rows)
+        rows = [r[:width] for r in rows]
     if len(rows) < 2:
         raise ValueError("الملف يحتاج صف عناوين وصف بيانات واحد على الأقل")
     header = [h or f"column_{i+1}" for i, h in enumerate(rows[0][:MAX_COLS])]
